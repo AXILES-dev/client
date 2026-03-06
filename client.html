@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espace client — LaurayWeb</title>
+  <meta name="description" content="Espace client LaurayWeb : accès à Workflow et LaurayHost, abonnements et services actifs." />
+  <link rel="icon" type="image/x-icon" href="assets/logo.png">
+
+  <style>
+  :root{
+    --bg:#F6F8FC;
+    --bg-2:#EEF3FF;
+
+    --panel: rgba(255,255,255,.72);
+    --panel-2: rgba(255,255,255,.58);
+    --stroke: rgba(15, 23, 42, .12);
+    --stroke-2: rgba(15, 23, 42, .18);
+
+    --text: rgba(15, 23, 42, .92);
+    --muted: rgba(15, 23, 42, .65);
+    --muted-2: rgba(15, 23, 42, .52);
+
+    --accent:#2563EB;
+    --accent2:#60A5FA;
+
+    --radius:16px;
+    --pill:999px;
+    --transition:all .25s ease;
+    --font:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+
+    --ok:#16a34a;
+    --warn:#f59e0b;
+    --bad:#ef4444;
+
+    --shadow: 0 18px 60px rgba(15,23,42,.10);
+    --shadow-soft: 0 10px 28px rgba(15,23,42,.08);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:var(--font);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+
+    background:
+      radial-gradient(900px 520px at 15% 0%, rgba(37,99,235,.14), transparent 62%),
+      radial-gradient(900px 520px at 85% 10%, rgba(96,165,250,.12), transparent 60%),
+      radial-gradient(1000px 600px at 50% 110%, rgba(37,99,235,.10), transparent 65%),
+      linear-gradient(180deg, var(--bg-2), var(--bg));
+  }
+
+  /* overlay fixe (évite les paliers visuels) */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:
+      radial-gradient(900px 380px at 50% -10%, rgba(37,99,235,.10), transparent 60%),
+      linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0));
+  }
+
+  a{color:inherit;text-decoration:none}
+  .page{max-width:1150px;margin:0 auto;padding:26px 18px 64px}
+
+  /* Topbar */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:18px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-weight:900; letter-spacing:.2px;
+  }
+  .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+  }
+  .nav{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:8px; padding:10px 14px;
+    border-radius:var(--pill);
+    font-weight:900; font-size:13px;
+    border:1px solid transparent;
+    background:transparent;
+    cursor:pointer;
+    transition:var(--transition);
+    user-select:none;
+    white-space:nowrap;
+  }
+
+  .btn-primary{
+    background: linear-gradient(135deg, rgba(37,99,235,.18), rgba(96,165,250,.18));
+    border: 1px solid rgba(37,99,235,.22);
+    color: var(--text);
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-primary:hover{filter:brightness(1.04); transform:translateY(-1px)}
+
+  .btn-ghost{
+    border-color: rgba(15,23,42,.12);
+    background: rgba(255,255,255,.70);
+    color: var(--text);
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-ghost:hover{border-color:rgba(37,99,235,.22); transform:translateY(-1px)}
+
+  .btn-link{
+    color:var(--muted);
+    border-color:transparent;
+    background:transparent;
+    box-shadow:none;
+  }
+  .btn-link:hover{color:var(--accent); background: rgba(37,99,235,.08)}
+
+  .btn-danger{
+    border-color:rgba(239,68,68,.22);
+    background:rgba(239,68,68,.10);
+    color:rgba(127,29,29,.95);
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-danger:hover{border-color:rgba(239,68,68,.35); transform:translateY(-1px)}
+
+  /* User chip */
+  .userchip{
+    display:flex; align-items:center; gap:10px;
+    padding:7px 10px;
+    border-radius:999px;
+    border:1px solid rgba(15,23,42,.12);
+    background: rgba(255,255,255,.70);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .avatar{
+    width:34px;height:34px;border-radius:999px;
+    display:grid;place-items:center;
+    font-weight:950;color:#fff;
+    background: linear-gradient(135deg, rgba(37,99,235,.95), rgba(96,165,250,.75));
+    box-shadow: 0 10px 26px rgba(15,23,42,.14);
+  }
+  .uinfo{display:flex;flex-direction:column;line-height:1.15}
+  .uname{font-size:12.5px;font-weight:950;letter-spacing:.2px}
+  .uemail{font-size:11px;color:var(--muted)}
+
+  /* Hero */
+  .hero{
+    border:1px solid rgba(15,23,42,.12);
+    background: var(--panel);
+    border-radius:22px;
+    padding:18px;
+    display:flex;
+    align-items:stretch;
+    justify-content:space-between;
+    gap:14px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .hero-left{flex:1;min-width:240px}
+  .kicker{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; color:var(--muted-2);
+    letter-spacing:.18em; text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .h1{
+    font-size:28px;
+    line-height:1.15;
+    font-weight:950;
+    margin-bottom:10px;
+    letter-spacing:-.2px;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.7;
+    max-width:62ch;
+  }
+  .hero-right{
+    width:340px;
+    max-width:100%;
+    border:1px solid rgba(15,23,42,.12);
+    background: rgba(255,255,255,.62);
+    border-radius:18px;
+    padding:14px;
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:950;
+    border:1px solid rgba(15,23,42,.12);
+    background: rgba(255,255,255,.62);
+    color:var(--muted);
+  }
+  .badge.ok{border-color:rgba(22,163,74,.22); color:rgba(20,83,45,.95); background:rgba(22,163,74,.10)}
+  .badge.warn{border-color:rgba(245,158,11,.22); color:rgba(120,53,15,.95); background:rgba(245,158,11,.10)}
+  .badge.no{border-color:rgba(239,68,68,.22); color:rgba(127,29,29,.95); background:rgba(239,68,68,.10)}
+
+  .small{color:var(--muted);font-size:12.5px;line-height:1.55}
+  .quick-actions{
+    display:flex; flex-wrap:wrap; gap:8px;
+    margin-top:12px;
+  }
+
+  /* Layout sections */
+  .section{
+    margin-top:22px;
+    border-top:1px solid rgba(15,23,42,.10);
+    padding-top:18px;
+  }
+  .section-head{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+  }
+  .section-title{
+    font-size:14px;
+    font-weight:950;
+    letter-spacing:.2px;
+  }
+  .section-note{
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.5;
+    max-width:70ch;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:12px;
+  }
+  @media (max-width: 980px){ .grid{grid-template-columns:repeat(2,1fr)} .hero{flex-direction:column} .hero-right{width:100%} }
+  @media (max-width: 640px){ .grid{grid-template-columns:1fr} .h1{font-size:24px} }
+
+  .card{
+    border:1px solid rgba(15,23,42,.12);
+    background: rgba(255,255,255,.62);
+    border-radius:18px;
+    padding:14px;
+    transition:var(--transition);
+    position:relative;
+    overflow:hidden;
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .card:hover{
+    border-color:rgba(37,99,235,.22);
+    transform:translateY(-2px);
+    box-shadow: 0 18px 36px rgba(15,23,42,.12);
+  }
+  .card h3{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px;
+    font-size:14px;
+    font-weight:950;
+    margin-bottom:8px;
+  }
+
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:7px 10px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:950;
+    border:1px solid rgba(15,23,42,.12);
+    color:var(--muted);
+    background: rgba(255,255,255,.62);
+    white-space:nowrap;
+  }
+  .pill.ok{border-color:rgba(22,163,74,.22); color:rgba(20,83,45,.95); background:rgba(22,163,74,.10)}
+  .pill.no{border-color:rgba(239,68,68,.22); color:rgba(127,29,29,.95); background:rgba(239,68,68,.10)}
+  .pill.warn{border-color:rgba(245,158,11,.22); color:rgba(120,53,15,.95); background:rgba(245,158,11,.10)}
+
+  .card p{
+    color:var(--muted);
+    font-size:12.8px;
+    line-height:1.7;
+    margin-bottom:12px;
+  }
+  .meta{
+    color:var(--muted-2);
+    font-size:12px;
+    margin-top:10px;
+  }
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+  /* Table-like list (simple) */
+  .list{
+    margin-top:10px;
+    border-top:1px dashed rgba(15,23,42,.14);
+    padding-top:10px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 10px;
+    border:1px solid rgba(15,23,42,.12);
+    border-radius:14px;
+    background: rgba(255,255,255,.60);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .row .left{display:flex;flex-direction:column;gap:3px}
+  .row .label{font-weight:950;font-size:12.5px}
+  .row .hint{color:var(--muted);font-size:12px}
+  .row .right{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+  footer{
+    margin-top:44px;
+    padding-top:18px;
+    border-top:1px solid rgba(15,23,42,.10);
+    color:var(--muted);
+    font-size:12px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  .hidden{display:none !important}
+</style>
+</head>
+
+<body>
+  <div class="page">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="brand">
+        <a href="index.html">
+          <img src="assets/logo_lau_n.png" alt="laurayweblogo" style="width: 200px;">
+        </a>
+      </div>
+
+      <div class="nav">
+        <a class="btn btn-link" href="index.html">Accueil</a>
+        <a class="btn btn-ghost" href="login.html" id="navAuth">Se connecter</a>
+
+        <div class="userchip hidden" id="userChip">
+          <div class="avatar" id="userAvatar">U</div>
+          <div class="uinfo">
+            <div class="uname" id="userNameTop">Connecté</div>
+            <div class="uemail" id="userEmailTop">—</div>
+          </div>
+        </div>
+
+        <button class="btn btn-danger hidden" id="btnLogout">Se déconnecter</button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-left">
+        <div class="kicker">Espace client</div>
+        <div class="h1">Vos services, au même endroit.</div>
+        <p class="sub">
+          Ici, vous retrouvez l’accès à <b>Workflow</b> (votre espace de travail)
+          et à <b>LaurayHost</b> (vos serveurs de jeu).<br>
+          Si un service n’est pas actif, vous verrez un bouton pour le découvrir ou l’acheter.
+        </p>
+      </div>
+
+      <div class="hero-right">
+        <div class="status-row">
+          <div class="badge" id="authBadge">● Vérification…</div>
+          <span class="pill" id="entPill">Accès</span>
+        </div>
+
+        <div class="small" id="authText">Vérification de votre statut de connexion…</div>
+
+        <div class="quick-actions">
+          <a class="btn btn-primary hidden" id="btnGoLogin" href="login/register.html">Se connecter / Créer un compte</a>
+          <button class="btn btn-primary hidden" id="btnOpenPrimary">Ouvrir mon service</button>
+          <a class="btn btn-ghost" href="mailto:contact@laurayweb.fr?subject=Espace%20client%20-%20Besoin%20d'aide">Support</a>
+        </div>
+
+        <div class="list">
+          <div class="row">
+            <div class="left">
+              <div class="label">Workflow</div>
+              <div class="hint" id="wfLine">—</div>
+            </div>
+            <div class="right">
+              <a class="btn btn-ghost" href="dashboard.html" id="wfSee">Découvrir</a>
+              <a class="btn btn-primary hidden" href="workflow.html" id="wfOpen">Accéder</a>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="left">
+              <div class="label">LaurayHost</div>
+              <div class="hint" id="hostLine">—</div>
+            </div>
+            <div class="right">
+              <a class="btn btn-ghost" href="laurayhost.html" id="hostSee">Voir les packs</a>
+              <button class="btn btn-primary hidden" id="hostOpen">Ouvrir le panel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Services -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-title">Services</div>
+          <div class="section-note">Tout est pensé pour que vous trouviez vite où cliquer, sans vous perdre.</div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <!-- Workflow card -->
+        <div class="card" id="cardWorkflow">
+          <h3>
+            Workflow
+            <span class="pill" id="wfPill">—</span>
+          </h3>
+          <p>
+            Votre espace de travail : projets, tâches, planning, factures et suivi.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary hidden" href="workflow.html" id="wfOpen2">Accéder</a>
+            <a class="btn btn-ghost" href="dashboard.html" id="wfBuy">Découvrir / Acheter</a>
+          </div>
+          <div class="meta" id="wfMeta">Statut : en attente de vérification.</div>
+        </div>
+
+        <!-- Host card -->
+        <div class="card" id="cardHost">
+          <h3>
+            LaurayHost
+            <span class="pill" id="hostPill">—</span>
+          </h3>
+          <p>
+            Hébergement de serveurs de jeux (FiveM / Minecraft). Gestion via panel Pterodactyl.
+          </p>
+          <div class="actions">
+            <button class="btn btn-primary hidden" id="hostOpen2">Ouvrir le panel</button>
+            <a class="btn btn-ghost" href="laurayhost.html" id="hostBuy">Voir les packs</a>
+          </div>
+          <div class="meta" id="hostMeta">Statut : en attente de vérification.</div>
+        </div>
+
+        <!-- Account card -->
+        <div class="card">
+          <h3>
+            Mon compte
+            <span class="pill warn">Espace client</span>
+          </h3>
+          <p>
+            Gérez votre connexion et votre accès. Plus tard, vous retrouverez aussi ici : achats, factures, et gestion complète.
+          </p>
+          <div class="actions">
+            <a class="btn btn-ghost" href="login/register.html">Gérer mon compte</a>
+            <a class="btn btn-ghost" href="mailto:contact@laurayweb.fr?subject=Espace%20client%20-%20Suggestion">Suggérer une amélioration</a>
+          </div>
+          <div class="meta">Astuce : si un bouton “Accéder” n’apparaît pas, c’est qu’aucun service actif n’est détecté.</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>© <span id="year"></span> LaurayWeb</div>
+      <div>Espace client — accès centralisé</div>
+    </footer>
+  </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (id) => document.getElementById(id);
+
+  // LocalStorage keys (comme ton système actuel)
+  const LS_TOKEN = "lw_token";
+  const LS_USER  = "lw_user";
+  const LS_EXP   = "lw_exp";
+
+  // UI refs
+  const navAuth = $("navAuth");
+  const btnLogout = $("btnLogout");
+  const userChip = $("userChip");
+  const userAvatar = $("userAvatar");
+  const userNameTop = $("userNameTop");
+  const userEmailTop = $("userEmailTop");
+
+  const authBadge = $("authBadge");
+  const entPill = $("entPill");
+  const authText = $("authText");
+  const btnGoLogin = $("btnGoLogin");
+  const btnOpenPrimary = $("btnOpenPrimary");
+
+  // Service quick rows
+  const wfLine = $("wfLine");
+  const hostLine = $("hostLine");
+  const wfOpen = $("wfOpen");
+  const hostOpen = $("hostOpen");
+
+  // Cards
+  const wfPill = $("wfPill");
+  const hostPill = $("hostPill");
+  const wfMeta = $("wfMeta");
+  const hostMeta = $("hostMeta");
+  const wfOpen2 = $("wfOpen2");
+  const hostOpen2 = $("hostOpen2");
+
+  // Buttons links
+  const wfBuy = $("wfBuy");
+  const hostBuy = $("hostBuy");
+
+  function safeJsonParse(s, fallback = null) {
+    try { return JSON.parse(s); } catch { return fallback; }
+  }
+
+  function clearAuth() {
+    localStorage.removeItem(LS_TOKEN);
+    localStorage.removeItem(LS_USER);
+    localStorage.removeItem(LS_EXP);
+  }
+
+  function isLocalExpired() {
+    const exp = localStorage.getItem(LS_EXP);
+    return exp && Date.now() > Number(exp);
+  }
+
+  function getDisplayName(u) {
+    if (!u) return "Utilisateur";
+    const candidates = [u.username, u.name, u.login, u.email].filter(Boolean);
+    let name = candidates[0] || "Utilisateur";
+    if (name.trim() === "." || name.trim() === "—") name = (u.email && u.email !== "." ? u.email : "Utilisateur");
+    return name;
+  }
+
+  function setUserUI(user) {
+    const name = getDisplayName(user);
+    const email = user?.email || "—";
+    const initial = (name || "U").trim().charAt(0).toUpperCase();
+
+    userChip?.classList.remove("hidden");
+    if (userAvatar) userAvatar.textContent = initial;
+    if (userNameTop) userNameTop.textContent = name;
+    if (userEmailTop) userEmailTop.textContent = email;
+  }
+
+  function setLoggedOutUI() {
+    if (authBadge) { authBadge.className = "badge no"; authBadge.textContent = "● Non connecté"; }
+    if (entPill) { entPill.className = "pill no"; entPill.textContent = "Accès"; }
+    if (authText) authText.textContent = "Connectez-vous pour accéder à vos services.";
+
+    btnGoLogin?.classList.remove("hidden");
+    btnOpenPrimary?.classList.add("hidden");
+
+    if (navAuth) { navAuth.classList.remove("hidden"); navAuth.textContent = "Se connecter"; navAuth.href = "login.html"; }
+    btnLogout?.classList.add("hidden");
+    userChip?.classList.add("hidden");
+
+    // reset services
+    wfLine.textContent = "Non connecté";
+    hostLine.textContent = "Non connecté";
+
+    wfOpen?.classList.add("hidden");
+    hostOpen?.classList.add("hidden");
+
+    wfOpen2?.classList.add("hidden");
+    hostOpen2?.classList.add("hidden");
+
+    wfPill.className = "pill no"; wfPill.textContent = "Inactif";
+    hostPill.className = "pill no"; hostPill.textContent = "Inactif";
+
+    wfMeta.textContent = "Statut : connectez-vous pour vérifier votre abonnement.";
+    hostMeta.textContent = "Statut : connectez-vous pour vérifier votre hébergement.";
+  }
+
+  function setLoggedInBaseUI() {
+    if (authBadge) { authBadge.className = "badge ok"; authBadge.textContent = "● Connecté"; }
+    if (entPill) { entPill.className = "pill warn"; entPill.textContent = "Vérification"; }
+    if (authText) authText.textContent = "Bienvenue ! Vérification de vos accès…";
+
+    btnGoLogin?.classList.add("hidden");
+    if (navAuth) navAuth.classList.add("hidden");
+    btnLogout?.classList.remove("hidden");
+
+    const cached = safeJsonParse(localStorage.getItem(LS_USER), null);
+    if (cached) setUserUI(cached);
+  }
+
+  // Normalisation: ton API peut renvoyer workflow=true/false, ou workflow:{active:true}, etc.
+  function normalizeEntitlements(ent) {
+    const wf = ent?.workflow;
+    const host = ent?.hosting;
+
+    const wfActive = (typeof wf === "boolean") ? wf : !!wf?.active;
+    const hostActive = (typeof host === "boolean") ? host : !!host?.active;
+
+    const hostPanelUrl = ent?.hosting_panel_url || ent?.panel_url || "https://panel.laurayhost.fr";
+
+    return { wfActive, hostActive, hostPanelUrl };
+  }
+
+  function setEntitlementsUI(ent) {
+    const { wfActive, hostActive, hostPanelUrl } = normalizeEntitlements(ent);
+
+    // Global pill
+    const any = wfActive || hostActive;
+    if (entPill) {
+      entPill.className = "pill " + (any ? "ok" : "no");
+      entPill.textContent = any ? "Services actifs" : "Aucun service";
+    }
+
+    if (authText) {
+      authText.textContent = any
+        ? "Accès confirmé ✅ Vous pouvez ouvrir vos services."
+        : "Connecté, mais aucun service actif détecté pour ce compte.";
+    }
+
+    // Primary button = ouvre le plus important dispo
+    if (btnOpenPrimary) {
+      btnOpenPrimary.classList.toggle("hidden", !any);
+      btnOpenPrimary.onclick = () => {
+        if (wfActive) location.href = "workflow.html";
+        else if (hostActive) window.open(hostPanelUrl, "_blank", "noopener");
+      };
+      btnOpenPrimary.textContent = wfActive ? "Ouvrir Workflow" : "Ouvrir LaurayHost";
+    }
+
+    // Workflow status
+    wfPill.className = "pill " + (wfActive ? "ok" : "no");
+    wfPill.textContent = wfActive ? "Actif" : "Inactif";
+    wfLine.textContent = wfActive ? "Abonnement actif ✅" : "Aucun abonnement actif";
+
+    wfMeta.textContent = wfActive
+      ? "Statut : abonnement Workflow actif ✅"
+      : "Statut : aucun abonnement Workflow actif. Vous pouvez le découvrir sur la page de vente.";
+
+    // Boutons workflow
+    wfOpen?.classList.toggle("hidden", !wfActive);
+    wfOpen2?.classList.toggle("hidden", !wfActive);
+    wfBuy.textContent = wfActive ? "Découvrir (infos)" : "Découvrir / Acheter";
+    wfBuy.href = "dashboard.html";
+
+    // Hosting status
+    hostPill.className = "pill " + (hostActive ? "ok" : "no");
+    hostPill.textContent = hostActive ? "Actif" : "Inactif";
+    hostLine.textContent = hostActive ? "Hébergement actif ✅" : "Aucun hébergement actif";
+
+    hostMeta.textContent = hostActive
+      ? "Statut : hébergement actif ✅ (panel disponible)"
+      : "Statut : aucun hébergement actif. Consultez les packs LaurayHost.";
+
+    // Boutons panel
+    const showHost = !!hostActive;
+    hostOpen?.classList.toggle("hidden", !showHost);
+    hostOpen2?.classList.toggle("hidden", !showHost);
+
+    const openPanel = (e) => {
+      if (e) e.preventDefault();
+      window.open(hostPanelUrl, "_blank", "noopener");
+    };
+    if (hostOpen) hostOpen.onclick = openPanel;
+    if (hostOpen2) hostOpen2.onclick = openPanel;
+
+    hostBuy.textContent = hostActive ? "Voir les packs (infos)" : "Voir les packs";
+    hostBuy.href = "laurayhost.html";
+  }
+
+  async function apiMe(token) {
+    const res = await fetch("api/me.php", {
+      method: "GET",
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if (res.status === 401) throw new Error("UNAUTHORIZED");
+    if (!res.ok) throw new Error("ME_FAILED");
+    return await res.json();
+  }
+
+  // Logout
+  btnLogout?.addEventListener("click", () => {
+    clearAuth();
+    location.href = "login.html";
+  });
+
+  // Year
+  $("year").textContent = new Date().getFullYear();
+
+  // Guard
+  if (isLocalExpired()) clearAuth();
+
+  const token = localStorage.getItem(LS_TOKEN);
+  if (!token) {
+    setLoggedOutUI();
+    // redirige vers login en gardant le "next"
+    const next = encodeURIComponent("client.html");
+    window.location.href = "login.html?next=" + next;
+    return;
+  }
+
+  setLoggedInBaseUI();
+
+  // Refresh API
+  (async () => {
+    try {
+      const me = await apiMe(token);
+
+      if (me?.user && typeof me.user === "object") {
+        localStorage.setItem(LS_USER, JSON.stringify(me.user));
+        setUserUI(me.user);
+      }
+
+      setEntitlementsUI(me?.entitlements || {});
+    } catch (err) {
+      if (String(err.message) === "UNAUTHORIZED") {
+        clearAuth();
+        const next = encodeURIComponent("client.html");
+        window.location.href = "login.html?next=" + next;
+        return;
+      }
+
+      if (authBadge) { authBadge.className = "badge warn"; authBadge.textContent = "● API indisponible"; }
+      if (entPill) { entPill.className = "pill warn"; entPill.textContent = "Vérification"; }
+      if (authText) authText.textContent = "Connecté, mais impossible de vérifier vos accès (API).";
+
+      // Fallback: montre au moins le user en cache si dispo
+      const cached = safeJsonParse(localStorage.getItem(LS_USER), null);
+      if (cached) setUserUI(cached);
+
+      // UI neutre
+      wfLine.textContent = "Vérification indisponible";
+      hostLine.textContent = "Vérification indisponible";
+      wfMeta.textContent = "Statut : vérification indisponible (API).";
+      hostMeta.textContent = "Statut : vérification indisponible (API).";
+      wfPill.className = "pill warn"; wfPill.textContent = "Inconnu";
+      hostPill.className = "pill warn"; hostPill.textContent = "Inconnu";
+    }
+  })();
+});
+</script>
+</body>
+</html>
